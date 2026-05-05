@@ -3,20 +3,37 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Secure Online Examination System API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: users
+    description: User management
+  - name: exams
+    description: Exam management
+  - name: questions
+    description: Question management
+  - name: questionBanks
+    description: Question bank management
+  - name: sessions
+    description: Exam sessions
+  - name: violations
+    description: Violation logs
+  - name: analytics
+    description: Analytics and reporting
+  - name: classes
+    description: Class roster management
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +41,916 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/me:
+    get:
+      operationId: getCurrentUser
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List all users
+      parameters:
+        - name: role
+          in: query
+          schema:
+            type: string
+            enum: [admin, teacher, student]
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+    post:
+      operationId: createUser
+      tags: [users]
+      summary: Create a user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUserBody"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users/{id}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get a user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    put:
+      operationId: updateUser
+      tags: [users]
+      summary: Update a user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserBody"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    delete:
+      operationId: deleteUser
+      tags: [users]
+      summary: Delete a user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /classes:
+    get:
+      operationId: listClasses
+      tags: [classes]
+      summary: List classes
+      parameters:
+        - name: teacherId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Classes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Class"
+    post:
+      operationId: createClass
+      tags: [classes]
+      summary: Create class
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateClassBody"
+      responses:
+        "201":
+          description: Class created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Class"
+
+  /classes/{id}:
+    get:
+      operationId: getClass
+      tags: [classes]
+      summary: Get class
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Class
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Class"
+    put:
+      operationId: updateClass
+      tags: [classes]
+      summary: Update class
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateClassBody"
+      responses:
+        "200":
+          description: Updated class
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Class"
+    delete:
+      operationId: deleteClass
+      tags: [classes]
+      summary: Delete class
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /classes/{id}/roster:
+    get:
+      operationId: getClassRoster
+      tags: [classes]
+      summary: Get class roster
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Roster
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+    post:
+      operationId: addStudentToClass
+      tags: [classes]
+      summary: Add student to class
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddStudentBody"
+      responses:
+        "200":
+          description: Student added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /classes/{id}/roster/{studentId}:
+    delete:
+      operationId: removeStudentFromClass
+      tags: [classes]
+      summary: Remove student from class
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: studentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Student removed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /question-banks:
+    get:
+      operationId: listQuestionBanks
+      tags: [questionBanks]
+      summary: List question banks
+      parameters:
+        - name: teacherId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Question banks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/QuestionBank"
+    post:
+      operationId: createQuestionBank
+      tags: [questionBanks]
+      summary: Create question bank
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateQuestionBankBody"
+      responses:
+        "201":
+          description: Question bank created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuestionBank"
+
+  /question-banks/{id}:
+    get:
+      operationId: getQuestionBank
+      tags: [questionBanks]
+      summary: Get question bank
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Question bank
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuestionBank"
+    put:
+      operationId: updateQuestionBank
+      tags: [questionBanks]
+      summary: Update question bank
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateQuestionBankBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuestionBank"
+    delete:
+      operationId: deleteQuestionBank
+      tags: [questionBanks]
+      summary: Delete question bank
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /question-banks/{id}/questions:
+    get:
+      operationId: listBankQuestions
+      tags: [questionBanks]
+      summary: List questions in a bank
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Questions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Question"
+    post:
+      operationId: addQuestionToBank
+      tags: [questionBanks]
+      summary: Add question to bank
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateQuestionBody"
+      responses:
+        "201":
+          description: Question added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Question"
+
+  /questions/{id}:
+    put:
+      operationId: updateQuestion
+      tags: [questions]
+      summary: Update question
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateQuestionBody"
+      responses:
+        "200":
+          description: Updated question
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Question"
+    delete:
+      operationId: deleteQuestion
+      tags: [questions]
+      summary: Delete question
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /exams:
+    get:
+      operationId: listExams
+      tags: [exams]
+      summary: List exams
+      parameters:
+        - name: teacherId
+          in: query
+          schema:
+            type: integer
+        - name: classId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [draft, scheduled, active, completed, cancelled]
+      responses:
+        "200":
+          description: Exams
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Exam"
+    post:
+      operationId: createExam
+      tags: [exams]
+      summary: Create exam
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateExamBody"
+      responses:
+        "201":
+          description: Exam created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Exam"
+
+  /exams/{id}:
+    get:
+      operationId: getExam
+      tags: [exams]
+      summary: Get exam
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Exam
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExamWithQuestions"
+    put:
+      operationId: updateExam
+      tags: [exams]
+      summary: Update exam
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateExamBody"
+      responses:
+        "200":
+          description: Updated exam
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Exam"
+    delete:
+      operationId: deleteExam
+      tags: [exams]
+      summary: Delete exam
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /exams/{id}/questions:
+    post:
+      operationId: addQuestionToExam
+      tags: [exams]
+      summary: Add question to exam
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateQuestionBody"
+      responses:
+        "201":
+          description: Question added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Question"
+
+  /exams/student/{studentId}:
+    get:
+      operationId: listStudentExams
+      tags: [exams]
+      summary: List exams for a student
+      parameters:
+        - name: studentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Student exams
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Exam"
+
+  /sessions:
+    get:
+      operationId: listSessions
+      tags: [sessions]
+      summary: List exam sessions
+      parameters:
+        - name: examId
+          in: query
+          schema:
+            type: integer
+        - name: studentId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [in_progress, completed, flagged, terminated]
+      responses:
+        "200":
+          description: Sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ExamSession"
+    post:
+      operationId: startExamSession
+      tags: [sessions]
+      summary: Start an exam session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartSessionBody"
+      responses:
+        "201":
+          description: Session started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExamSession"
+
+  /sessions/{id}:
+    get:
+      operationId: getSession
+      tags: [sessions]
+      summary: Get session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExamSessionWithAnswers"
+
+  /sessions/{id}/submit:
+    post:
+      operationId: submitSession
+      tags: [sessions]
+      summary: Submit exam session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitSessionBody"
+      responses:
+        "200":
+          description: Session submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExamSession"
+
+  /sessions/{id}/answers:
+    post:
+      operationId: saveAnswer
+      tags: [sessions]
+      summary: Save an answer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveAnswerBody"
+      responses:
+        "200":
+          description: Answer saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentAnswer"
+
+  /sessions/{id}/grade:
+    post:
+      operationId: gradeSession
+      tags: [sessions]
+      summary: Grade/review a session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GradeSessionBody"
+      responses:
+        "200":
+          description: Session graded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExamSession"
+
+  /violations:
+    get:
+      operationId: listViolations
+      tags: [violations]
+      summary: List violations
+      parameters:
+        - name: sessionId
+          in: query
+          schema:
+            type: integer
+        - name: studentId
+          in: query
+          schema:
+            type: integer
+        - name: examId
+          in: query
+          schema:
+            type: integer
+        - name: severity
+          in: query
+          schema:
+            type: string
+            enum: [low, medium, high, critical]
+      responses:
+        "200":
+          description: Violations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Violation"
+    post:
+      operationId: createViolation
+      tags: [violations]
+      summary: Log a violation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateViolationBody"
+      responses:
+        "201":
+          description: Violation logged
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Violation"
+
+  /analytics/system:
+    get:
+      operationId: getSystemAnalytics
+      tags: [analytics]
+      summary: Get system-wide analytics
+      responses:
+        "200":
+          description: System analytics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SystemAnalytics"
+
+  /analytics/exams/{examId}:
+    get:
+      operationId: getExamAnalytics
+      tags: [analytics]
+      summary: Get exam analytics
+      parameters:
+        - name: examId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Exam analytics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExamAnalytics"
+
+  /analytics/students/{studentId}:
+    get:
+      operationId: getStudentAnalytics
+      tags: [analytics]
+      summary: Get student analytics
+      parameters:
+        - name: studentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Student analytics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentAnalytics"
+
+  /analytics/violations/summary:
+    get:
+      operationId: getViolationSummary
+      tags: [analytics]
+      summary: Get violation summary
+      responses:
+        "200":
+          description: Violation summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ViolationSummary"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +958,701 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required: [error]
+
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required: [message]
+
+    LoginBody:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required: [email, password]
+
+    AuthResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: string
+      required: [user, token]
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [admin, teacher, student]
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+      required: [id, name, email, role, isActive, createdAt]
+
+    CreateUserBody:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+        role:
+          type: string
+          enum: [admin, teacher, student]
+      required: [name, email, password, role]
+
+    UpdateUserBody:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [admin, teacher, student]
+        isActive:
+          type: boolean
+
+    Class:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        subject:
+          type: string
+        teacherId:
+          type: integer
+        teacherName:
+          type: string
+        description:
+          type: string
+        studentCount:
+          type: integer
+        createdAt:
+          type: string
+      required: [id, name, subject, teacherId, createdAt]
+
+    CreateClassBody:
+      type: object
+      properties:
+        name:
+          type: string
+        subject:
+          type: string
+        teacherId:
+          type: integer
+        description:
+          type: string
+      required: [name, subject, teacherId]
+
+    UpdateClassBody:
+      type: object
+      properties:
+        name:
+          type: string
+        subject:
+          type: string
+        description:
+          type: string
+
+    AddStudentBody:
+      type: object
+      properties:
+        studentId:
+          type: integer
+      required: [studentId]
+
+    QuestionBank:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        subject:
+          type: string
+        teacherId:
+          type: integer
+        teacherName:
+          type: string
+        description:
+          type: string
+        questionCount:
+          type: integer
+        createdAt:
+          type: string
+      required: [id, name, subject, teacherId, createdAt]
+
+    CreateQuestionBankBody:
+      type: object
+      properties:
+        name:
+          type: string
+        subject:
+          type: string
+        teacherId:
+          type: integer
+        description:
+          type: string
+      required: [name, subject, teacherId]
+
+    UpdateQuestionBankBody:
+      type: object
+      properties:
+        name:
+          type: string
+        subject:
+          type: string
+        description:
+          type: string
+
+    Question:
+      type: object
+      properties:
+        id:
+          type: integer
+        bankId:
+          type: integer
+        examId:
+          type: integer
+        text:
+          type: string
+        type:
+          type: string
+          enum: [multiple_choice, true_false, short_answer, essay]
+        options:
+          type: array
+          items:
+            type: string
+        correctAnswer:
+          type: string
+        points:
+          type: integer
+        orderIndex:
+          type: integer
+        createdAt:
+          type: string
+      required: [id, text, type, points, createdAt]
+
+    CreateQuestionBody:
+      type: object
+      properties:
+        text:
+          type: string
+        type:
+          type: string
+          enum: [multiple_choice, true_false, short_answer, essay]
+        options:
+          type: array
+          items:
+            type: string
+        correctAnswer:
+          type: string
+        points:
+          type: integer
+        orderIndex:
+          type: integer
+      required: [text, type, points]
+
+    UpdateQuestionBody:
+      type: object
+      properties:
+        text:
+          type: string
+        type:
+          type: string
+          enum: [multiple_choice, true_false, short_answer, essay]
+        options:
+          type: array
+          items:
+            type: string
+        correctAnswer:
+          type: string
+        points:
+          type: integer
+        orderIndex:
+          type: integer
+
+    Exam:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        subject:
+          type: string
+        classId:
+          type: integer
+        className:
+          type: string
+        teacherId:
+          type: integer
+        teacherName:
+          type: string
+        description:
+          type: string
+        startTime:
+          type: string
+        endTime:
+          type: string
+        durationMinutes:
+          type: integer
+        status:
+          type: string
+          enum: [draft, scheduled, active, completed, cancelled]
+        totalPoints:
+          type: integer
+        questionCount:
+          type: integer
+        passingScore:
+          type: integer
+        proctored:
+          type: boolean
+        createdAt:
+          type: string
+      required: [id, title, subject, teacherId, status, durationMinutes, createdAt]
+
+    ExamWithQuestions:
+      allOf:
+        - $ref: "#/components/schemas/Exam"
+        - type: object
+          properties:
+            questions:
+              type: array
+              items:
+                $ref: "#/components/schemas/Question"
+
+    CreateExamBody:
+      type: object
+      properties:
+        title:
+          type: string
+        subject:
+          type: string
+        classId:
+          type: integer
+        teacherId:
+          type: integer
+        description:
+          type: string
+        startTime:
+          type: string
+        endTime:
+          type: string
+        durationMinutes:
+          type: integer
+        passingScore:
+          type: integer
+        proctored:
+          type: boolean
+      required: [title, subject, teacherId, durationMinutes]
+
+    UpdateExamBody:
+      type: object
+      properties:
+        title:
+          type: string
+        subject:
+          type: string
+        description:
+          type: string
+        startTime:
+          type: string
+        endTime:
+          type: string
+        durationMinutes:
+          type: integer
+        status:
+          type: string
+          enum: [draft, scheduled, active, completed, cancelled]
+        passingScore:
+          type: integer
+        proctored:
+          type: boolean
+
+    ExamSession:
+      type: object
+      properties:
+        id:
+          type: integer
+        examId:
+          type: integer
+        examTitle:
+          type: string
+        studentId:
+          type: integer
+        studentName:
+          type: string
+        startedAt:
+          type: string
+        completedAt:
+          type: string
+        score:
+          type: number
+        totalPoints:
+          type: integer
+        status:
+          type: string
+          enum: [in_progress, completed, flagged, terminated]
+        violationCount:
+          type: integer
+        feedback:
+          type: string
+        createdAt:
+          type: string
+      required: [id, examId, studentId, status, createdAt]
+
+    ExamSessionWithAnswers:
+      allOf:
+        - $ref: "#/components/schemas/ExamSession"
+        - type: object
+          properties:
+            answers:
+              type: array
+              items:
+                $ref: "#/components/schemas/StudentAnswer"
+            exam:
+              $ref: "#/components/schemas/ExamWithQuestions"
+
+    StartSessionBody:
+      type: object
+      properties:
+        examId:
+          type: integer
+        studentId:
+          type: integer
+      required: [examId, studentId]
+
+    SubmitSessionBody:
+      type: object
+      properties:
+        answers:
+          type: array
+          items:
+            $ref: "#/components/schemas/SaveAnswerBody"
+      required: [answers]
+
+    SaveAnswerBody:
+      type: object
+      properties:
+        questionId:
+          type: integer
+        answer:
+          type: string
+      required: [questionId, answer]
+
+    GradeSessionBody:
+      type: object
+      properties:
+        grades:
+          type: array
+          items:
+            type: object
+            properties:
+              answerId:
+                type: integer
+              points:
+                type: number
+              feedback:
+                type: string
+            required: [answerId, points]
+        feedback:
+          type: string
+      required: [grades]
+
+    StudentAnswer:
+      type: object
+      properties:
+        id:
+          type: integer
+        sessionId:
+          type: integer
+        questionId:
+          type: integer
+        questionText:
+          type: string
+        answer:
+          type: string
+        isCorrect:
+          type: boolean
+        pointsEarned:
+          type: number
+        pointsAvailable:
+          type: integer
+        feedback:
+          type: string
+      required: [id, sessionId, questionId, answer]
+
+    Violation:
+      type: object
+      properties:
+        id:
+          type: integer
+        sessionId:
+          type: integer
+        studentId:
+          type: integer
+        studentName:
+          type: string
+        examId:
+          type: integer
+        examTitle:
+          type: string
+        type:
+          type: string
+          enum: [tab_switch, face_not_detected, multiple_faces, looking_away, phone_detected, suspicious_noise, copy_paste, keyboard_shortcut, screen_share_attempt, window_blur]
+        description:
+          type: string
+        severity:
+          type: string
+          enum: [low, medium, high, critical]
+        timestamp:
+          type: string
+        aiConfidence:
+          type: number
+      required: [id, sessionId, studentId, examId, type, severity, timestamp]
+
+    CreateViolationBody:
+      type: object
+      properties:
+        sessionId:
+          type: integer
+        studentId:
+          type: integer
+        examId:
+          type: integer
+        type:
+          type: string
+          enum: [tab_switch, face_not_detected, multiple_faces, looking_away, phone_detected, suspicious_noise, copy_paste, keyboard_shortcut, screen_share_attempt, window_blur]
+        description:
+          type: string
+        severity:
+          type: string
+          enum: [low, medium, high, critical]
+        aiConfidence:
+          type: number
+      required: [sessionId, studentId, examId, type, severity]
+
+    SystemAnalytics:
+      type: object
+      properties:
+        totalUsers:
+          type: integer
+        totalStudents:
+          type: integer
+        totalTeachers:
+          type: integer
+        totalExams:
+          type: integer
+        activeExams:
+          type: integer
+        completedExams:
+          type: integer
+        totalSessions:
+          type: integer
+        averageScore:
+          type: number
+        totalViolations:
+          type: integer
+        recentActivity:
+          type: array
+          items:
+            type: object
+            properties:
+              type:
+                type: string
+              description:
+                type: string
+              timestamp:
+                type: string
+        examsByStatus:
+          type: array
+          items:
+            type: object
+            properties:
+              status:
+                type: string
+              count:
+                type: integer
+        violationsByType:
+          type: array
+          items:
+            type: object
+            properties:
+              type:
+                type: string
+              count:
+                type: integer
+        scoreDistribution:
+          type: array
+          items:
+            type: object
+            properties:
+              range:
+                type: string
+              count:
+                type: integer
+      required: [totalUsers, totalStudents, totalTeachers, totalExams, totalSessions, averageScore, totalViolations]
+
+    ExamAnalytics:
+      type: object
+      properties:
+        examId:
+          type: integer
+        examTitle:
+          type: string
+        totalEnrolled:
+          type: integer
+        totalCompleted:
+          type: integer
+        averageScore:
+          type: number
+        highestScore:
+          type: number
+        lowestScore:
+          type: number
+        passRate:
+          type: number
+        averageDuration:
+          type: number
+        violationCount:
+          type: integer
+        questionStats:
+          type: array
+          items:
+            type: object
+            properties:
+              questionId:
+                type: integer
+              questionText:
+                type: string
+              correctRate:
+                type: number
+              averagePoints:
+                type: number
+        scoreDistribution:
+          type: array
+          items:
+            type: object
+            properties:
+              range:
+                type: string
+              count:
+                type: integer
+      required: [examId, examTitle, totalEnrolled, totalCompleted, averageScore, passRate]
+
+    StudentAnalytics:
+      type: object
+      properties:
+        studentId:
+          type: integer
+        studentName:
+          type: string
+        totalExamsTaken:
+          type: integer
+        averageScore:
+          type: number
+        highestScore:
+          type: number
+        lowestScore:
+          type: number
+        passRate:
+          type: number
+        totalViolations:
+          type: integer
+        recentExams:
+          type: array
+          items:
+            type: object
+            properties:
+              examId:
+                type: integer
+              examTitle:
+                type: string
+              score:
+                type: number
+              status:
+                type: string
+              completedAt:
+                type: string
+        performanceTrend:
+          type: array
+          items:
+            type: object
+            properties:
+              date:
+                type: string
+              score:
+                type: number
+      required: [studentId, studentName, totalExamsTaken, averageScore, passRate]
+
+    ViolationSummary:
+      type: object
+      properties:
+        totalViolations:
+          type: integer
+        criticalViolations:
+          type: integer
+        byType:
+          type: array
+          items:
+            type: object
+            properties:
+              type:
+                type: string
+              count:
+                type: integer
+              percentage:
+                type: number
+        bySeverity:
+          type: array
+          items:
+            type: object
+            properties:
+              severity:
+                type: string
+              count:
+                type: integer
+        recentViolations:
+          type: array
+          items:
+            $ref: "#/components/schemas/Violation"
+        topOffenders:
+          type: array
+          items:
+            type: object
+            properties:
+              studentId:
+                type: integer
+              studentName:
+                type: string
+              violationCount:
+                type: integer
+      required: [totalViolations, criticalViolations, byType, bySeverity]
