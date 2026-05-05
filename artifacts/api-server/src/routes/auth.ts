@@ -2,6 +2,7 @@ import { Router } from "express";
 import { db, usersTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { LoginBody } from "@workspace/api-zod";
+import { z } from "zod";
 
 const router = Router();
 
@@ -10,6 +11,51 @@ const DEMO_PASSWORDS: Record<string, string> = {
   "teacher@exam.edu": "teacher123",
   "student@exam.edu": "student123",
 };
+
+const RegisterBody = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters"),
+  email: z.string().email("Invalid email address"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+  role: z.enum(["student", "teacher"]).default("student"),
+});
+
+router.post("/register", async (req, res) => {
+  const parsed = RegisterBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.errors[0]?.message ?? "Invalid request body" });
+    return;
+  }
+
+  const { name, email, password, role } = parsed.data;
+
+  const [existing] = await db.select().from(usersTable).where(eq(usersTable.email, email));
+  if (existing) {
+    res.status(409).json({ error: "An account with this email already exists" });
+    return;
+  }
+
+  const [newUser] = await db.insert(usersTable).values({
+    name,
+    email,
+    passwordHash: password,
+    role,
+    isActive: true,
+  }).returning();
+
+  const token = Buffer.from(`${newUser.id}:${newUser.email}:${Date.now()}`).toString("base64");
+
+  res.status(201).json({
+    user: {
+      id: newUser.id,
+      name: newUser.name,
+      email: newUser.email,
+      role: newUser.role,
+      isActive: newUser.isActive,
+      createdAt: newUser.createdAt.toISOString(),
+    },
+    token,
+  });
+});
 
 router.post("/login", async (req, res) => {
   const parsed = LoginBody.safeParse(req.body);
